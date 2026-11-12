@@ -1,0 +1,323 @@
+// Tea-App — esquema relacional objetivo del MVP
+// Basado en Prisma ORM 6.x y PostgreSQL.
+// Las migraciones deben generarse después de validar el DER y los catálogos iniciales.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  Int                @id @default(autoincrement())
+  name                String             @db.VarChar(100)
+  email               String             @unique @db.VarChar(254)
+  passwordHash        String
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  teaFavorites        TeaFavorite[]
+  infusionFavorites   InfusionFavorite[]
+  personalTeas        PersonalTea[]
+
+  @@map("users")
+}
+
+model TeaType {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique @db.VarChar(80)
+  description String?
+  teas        Tea[]
+
+  @@map("tea_types")
+}
+
+model Tea {
+  id             Int                @id @default(autoincrement())
+  teaTypeId      Int
+  name           String             @unique @db.VarChar(150)
+  description    String             @db.Text
+  imageUrl       String?            @db.VarChar(2048)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  teaType        TeaType            @relation(fields: [teaTypeId], references: [id], onDelete: Restrict)
+  benefits       TeaBenefit[]
+  tastingNotes   TeaTastingNote[]
+  preparations   Preparation[]
+  favorites      TeaFavorite[]
+  storeListings  TeaStoreListing[]
+
+  @@index([teaTypeId])
+  @@index([name])
+  @@map("teas")
+}
+
+model Benefit {
+  id              Int                  @id @default(autoincrement())
+  code            String               @unique @db.VarChar(80)
+  label           String               @db.VarChar(120)
+  teaLinks        TeaBenefit[]
+  infusionLinks   InfusionBenefit[]
+  personalTeaLinks PersonalTeaBenefit[]
+
+  @@map("benefits")
+}
+
+model TeaBenefit {
+  teaId     Int
+  benefitId Int
+  tea       Tea     @relation(fields: [teaId], references: [id], onDelete: Cascade)
+  benefit   Benefit @relation(fields: [benefitId], references: [id], onDelete: Cascade)
+
+  @@id([teaId, benefitId])
+  @@index([benefitId])
+  @@map("tea_benefits")
+}
+
+model TastingNote {
+  id               Int                     @id @default(autoincrement())
+  code             String                  @unique @db.VarChar(80)
+  label            String                  @db.VarChar(120)
+  teaLinks         TeaTastingNote[]
+  infusionLinks    InfusionTastingNote[]
+  personalTeaLinks PersonalTeaTastingNote[]
+
+  @@map("tasting_notes")
+}
+
+model TeaTastingNote {
+  teaId         Int
+  tastingNoteId Int
+  tea           Tea         @relation(fields: [teaId], references: [id], onDelete: Cascade)
+  tastingNote   TastingNote @relation(fields: [tastingNoteId], references: [id], onDelete: Cascade)
+
+  @@id([teaId, tastingNoteId])
+  @@index([tastingNoteId])
+  @@map("tea_tasting_notes")
+}
+
+model Preparation {
+  id           Int                @id @default(autoincrement())
+  teaId        Int
+  name         String             @default("Preparación principal") @db.VarChar(120)
+  method       String?             @db.VarChar(80)
+  temperature  String             @db.VarChar(100)
+  time         String             @db.VarChar(100)
+  quantity     String             @db.VarChar(100)
+  waterVolumeMl Int?              
+  instructions String?            @db.Text
+  isPrimary    Boolean            @default(false)
+  tea          Tea                @relation(fields: [teaId], references: [id], onDelete: Cascade)
+  tools        PreparationToolLink[]
+
+  @@index([teaId])
+  @@map("preparations")
+}
+
+model PreparationTool {
+  id          Int                    @id @default(autoincrement())
+  name        String                 @unique @db.VarChar(120)
+  description String?                @db.Text
+  preparationLinks PreparationToolLink[]
+
+  @@map("preparation_tools")
+}
+
+model PreparationToolLink {
+  preparationId Int
+  toolId        Int
+  preparation   Preparation     @relation(fields: [preparationId], references: [id], onDelete: Cascade)
+  tool          PreparationTool @relation(fields: [toolId], references: [id], onDelete: Cascade)
+
+  @@id([preparationId, toolId])
+  @@index([toolId])
+  @@map("preparation_tool_links")
+}
+
+model Infusion {
+  id            Int                     @id @default(autoincrement())
+  name          String                  @unique @db.VarChar(150)
+  description   String                  @db.Text
+  botanicalName String?                 @db.VarChar(180)
+  plantPart     String?                 @db.VarChar(120)
+  category      String?                 @db.VarChar(100)
+  safetyNotes   String?                 @db.Text
+  isPublished   Boolean                 @default(true)
+  imageUrl      String?                 @db.VarChar(2048)
+  createdAt     DateTime                @default(now())
+  updatedAt     DateTime                @updatedAt
+  benefits      InfusionBenefit[]
+  tastingNotes  InfusionTastingNote[]
+  preparations  InfusionPreparation[]
+  favorites     InfusionFavorite[]
+  storeListings InfusionStoreListing[]
+
+  @@index([name])
+  @@map("infusions")
+}
+
+model InfusionBenefit {
+  infusionId Int
+  benefitId  Int
+  infusion   Infusion @relation(fields: [infusionId], references: [id], onDelete: Cascade)
+  benefit    Benefit  @relation(fields: [benefitId], references: [id], onDelete: Cascade)
+
+  @@id([infusionId, benefitId])
+  @@index([benefitId])
+  @@map("infusion_benefits")
+}
+
+model InfusionTastingNote {
+  infusionId    Int
+  tastingNoteId Int
+  infusion      Infusion    @relation(fields: [infusionId], references: [id], onDelete: Cascade)
+  tastingNote   TastingNote @relation(fields: [tastingNoteId], references: [id], onDelete: Cascade)
+
+  @@id([infusionId, tastingNoteId])
+  @@index([tastingNoteId])
+  @@map("infusion_tasting_notes")
+}
+
+model InfusionPreparation {
+  id           Int       @id @default(autoincrement())
+  infusionId   Int
+  name         String    @default("Preparación principal") @db.VarChar(120)
+  method       String    @db.VarChar(80)
+  temperature  String    @db.VarChar(100)
+  time         String    @db.VarChar(100)
+  quantity     String    @db.VarChar(100)
+  waterVolumeMl Int      @default(250)
+  instructions String?   @db.Text
+  isPrimary    Boolean   @default(false)
+  infusion     Infusion  @relation(fields: [infusionId], references: [id], onDelete: Cascade)
+
+  @@index([infusionId])
+  @@map("infusion_preparations")
+}
+
+model TeaFavorite {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  teaId     Int
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tea       Tea      @relation(fields: [teaId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, teaId])
+  @@index([teaId])
+  @@map("tea_favorites")
+}
+
+model InfusionFavorite {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  infusionId Int
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  infusion   Infusion @relation(fields: [infusionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, infusionId])
+  @@index([infusionId])
+  @@map("infusion_favorites")
+}
+
+model PersonalTea {
+  id           Int                     @id @default(autoincrement())
+  userId       Int
+  name         String                  @db.VarChar(150)
+  description  String?                 @db.Text
+  imageUrl     String?                 @db.VarChar(2048)
+  createdAt    DateTime                @default(now())
+  updatedAt    DateTime                @updatedAt
+  user         User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  benefits     PersonalTeaBenefit[]
+  tastingNotes PersonalTeaTastingNote[]
+  preparations PersonalTeaPreparation[]
+
+  @@index([userId])
+  @@unique([userId, name])
+  @@map("personal_teas")
+}
+
+model PersonalTeaBenefit {
+  personalTeaId Int
+  benefitId     Int
+  personalTea   PersonalTea @relation(fields: [personalTeaId], references: [id], onDelete: Cascade)
+  benefit       Benefit     @relation(fields: [benefitId], references: [id], onDelete: Restrict)
+
+  @@id([personalTeaId, benefitId])
+  @@index([benefitId])
+  @@map("personal_tea_benefits")
+}
+
+model PersonalTeaTastingNote {
+  personalTeaId Int
+  tastingNoteId Int
+  personalTea   PersonalTea @relation(fields: [personalTeaId], references: [id], onDelete: Cascade)
+  tastingNote   TastingNote @relation(fields: [tastingNoteId], references: [id], onDelete: Restrict)
+
+  @@id([personalTeaId, tastingNoteId])
+  @@index([tastingNoteId])
+  @@map("personal_tea_tasting_notes")
+}
+
+model PersonalTeaPreparation {
+  id           Int         @id @default(autoincrement())
+  personalTeaId Int
+  name         String      @default("Preparación principal") @db.VarChar(120)
+  method       String?     @db.VarChar(80)
+  temperature  String?     @db.VarChar(100)
+  time         String?     @db.VarChar(100)
+  quantity     String?     @db.VarChar(100)
+  waterVolumeMl Int?        @default(250)
+  instructions String?     @db.Text
+  personalTea  PersonalTea @relation(fields: [personalTeaId], references: [id], onDelete: Cascade)
+
+  @@index([personalTeaId])
+  @@map("personal_tea_preparations")
+}
+
+model Store {
+  id                Int                   @id @default(autoincrement())
+  name              String                @unique @db.VarChar(120)
+  websiteUrl        String                @db.VarChar(2048)
+  isActive          Boolean               @default(true)
+  teaListings       TeaStoreListing[]
+  infusionListings  InfusionStoreListing[]
+
+  @@map("stores")
+}
+
+model TeaStoreListing {
+  id         Int      @id @default(autoincrement())
+  teaId      Int
+  storeId    Int
+  productUrl String   @db.VarChar(2048)
+  price      Decimal? @db.Decimal(10, 2)
+  currency   String?  @default("EUR") @db.Char(3)
+  checkedAt  DateTime?
+  tea        Tea      @relation(fields: [teaId], references: [id], onDelete: Cascade)
+  store      Store    @relation(fields: [storeId], references: [id], onDelete: Restrict)
+
+  @@unique([teaId, storeId])
+  @@index([storeId])
+  @@map("tea_store_listings")
+}
+
+model InfusionStoreListing {
+  id         Int       @id @default(autoincrement())
+  infusionId Int
+  storeId    Int
+  productUrl String    @db.VarChar(2048)
+  price      Decimal?  @db.Decimal(10, 2)
+  currency   String?   @default("EUR") @db.Char(3)
+  checkedAt  DateTime?
+  infusion   Infusion  @relation(fields: [infusionId], references: [id], onDelete: Cascade)
+  store      Store     @relation(fields: [storeId], references: [id], onDelete: Restrict)
+
+  @@unique([infusionId, storeId])
+  @@index([storeId])
+  @@map("infusion_store_listings")
+}
