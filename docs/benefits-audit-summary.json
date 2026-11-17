@@ -1,0 +1,128 @@
+{
+  "version": "v6",
+  "teas": 32,
+  "original_tea_benefit_links": 171,
+  "infusions": 24,
+  "infusion_benefit_links": 70,
+  "benefits": 18,
+  "infusion_benefit_mapping": {
+    "Manzanilla": [
+      "digestivo",
+      "antioxidante"
+    ],
+    "Menta Piperita": [
+      "digestivo",
+      "antioxidante"
+    ],
+    "Hinojo": [
+      "digestivo",
+      "tos",
+      "gripe",
+      "menstrual",
+      "antioxidante"
+    ],
+    "Anís Estrellado": [
+      "digestivo",
+      "antioxidante"
+    ],
+    "Hierba Luisa": [
+      "digestivo",
+      "relajante",
+      "sueno",
+      "animo",
+      "antioxidante"
+    ],
+    "Valeriana": [
+      "relajante",
+      "sueno"
+    ],
+    "Tila": [
+      "relajante",
+      "sueno",
+      "gripe"
+    ],
+    "Melisa": [
+      "relajante",
+      "digestivo",
+      "sueno",
+      "animo",
+      "antioxidante"
+    ],
+    "Pasiflora": [
+      "relajante",
+      "sueno"
+    ],
+    "Lavanda": [
+      "relajante",
+      "sueno",
+      "antioxidante"
+    ],
+    "Cola de Caballo": [
+      "diuretico",
+      "antioxidante"
+    ],
+    "Diente de León": [
+      "digestivo",
+      "diuretico",
+      "apetito",
+      "antioxidante"
+    ],
+    "Avena Verde": [
+      "relajante",
+      "sueno"
+    ],
+    "Rooibos": [
+      "antioxidante"
+    ],
+    "Hibisco (Agua de Jamaica)": [
+      "antioxidante",
+      "circulacion"
+    ],
+    "Jengibre": [
+      "digestivo",
+      "apetito",
+      "articular",
+      "gripe",
+      "antioxidante"
+    ],
+    "Jengibre con Limón": [
+      "digestivo",
+      "apetito",
+      "gripe",
+      "antioxidante"
+    ],
+    "Canela": [
+      "digestivo",
+      "antioxidante"
+    ],
+    "Cúrcuma": [
+      "digestivo",
+      "antioxidante"
+    ],
+    "Tomillo": [
+      "tos",
+      "gripe",
+      "digestivo",
+      "antioxidante"
+    ],
+    "Romero": [
+      "digestivo",
+      "antioxidante"
+    ],
+    "Eucalipto": [
+      "tos",
+      "gripe"
+    ],
+    "Salvia": [
+      "digestivo",
+      "sudoracion",
+      "antioxidante"
+    ],
+    "Regaliz": [
+      "digestivo",
+      "tos",
+      "gripe",
+      "antioxidante"
+    ]
+  }
+}
