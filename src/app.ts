@@ -1,0 +1,45 @@
+import express from "express";
+import helmet from "helmet";
+import cors from "cors";
+import { prisma } from "./config/database";
+import authRoutes from "./routes/auth.routes";
+import { errorHandler } from "./middlewares/error.middleware";
+
+const app = express();
+
+// Middlewares de seguridad
+app.use(helmet());
+app.use(cors());
+
+// Permitir recibir JSON
+app.use(express.json());
+app.use("/api/auth", authRoutes);
+
+// Ruta de comprobación
+app.get("/api/health", (_req, res) => {
+  res.status(200).json({
+    status: "ok",
+    message: "Tea-App API funcionando correctamente",
+  });
+});
+
+app.get("/api/health/db", async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+
+    res.status(200).json({
+      status: "ok",
+      database: "connected",
+    });
+  } catch (error) {
+    console.error("Error de conexión con PostgreSQL:", error);
+
+    res.status(503).json({
+      status: "error",
+      database: "disconnected",
+    });
+  }
+});
+
+app.use(errorHandler);
+export default app;
