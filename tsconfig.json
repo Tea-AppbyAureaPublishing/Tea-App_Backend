@@ -8,6 +8,7 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "types": ["node"],
+    "isolatedModules": true,
     "rootDir": ".",
     "outDir": "dist"
   },
