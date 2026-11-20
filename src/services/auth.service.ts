@@ -1,8 +1,13 @@
 import bcrypt from "bcrypt";
 import jwt, { SignOptions } from "jsonwebtoken";
+import {
+  registerSchema,
+  loginSchema,
+  RegisterInput,
+  LoginInput,
+} from "../schemas/auth.schema";
 
 import { prisma } from "../config/database";
-import { registerSchema, RegisterInput } from "../schemas/auth.schema";
 
 // Errores propios del servicio de autenticación
 export class AuthServiceError extends Error {
@@ -14,6 +19,9 @@ export class AuthServiceError extends Error {
     this.name = "AuthServiceError";
   }
 }
+
+const jwtExpiresIn = (process.env.JWT_EXPIRES_IN ||
+  "7d") as SignOptions["expiresIn"];
 
 // Registrar un usuario
 export const registerUser = async (input: RegisterInput) => {
@@ -76,16 +84,63 @@ export const registerUser = async (input: RegisterInput) => {
     throw error;
   }
 
-  const expiresIn = process.env.JWT_EXPIRES_IN || "1d";
-
-  // 6. Generar el token de acceso
-  const token = jwt.sign({ userId: user.id }, jwtSecret, {
-    expiresIn: expiresIn as SignOptions["expiresIn"],
+  const token = jwt.sign({ sub: user.id, email: user.email }, jwtSecret, {
+    expiresIn: jwtExpiresIn,
   });
 
   // 7. Devolver el usuario y el token
   return {
     user,
+    token,
+  };
+};
+
+// Iniciar sesión de un usuario
+export const loginUser = async (input: LoginInput) => {
+  // 1. Validar los datos recibidos
+  const validatedData = loginSchema.parse(input);
+
+  // 2. Buscar al usuario por correo electrónico
+  const user = await prisma.user.findUnique({
+    where: {
+      email: validatedData.email,
+    },
+  });
+
+  // 3. Comprobar las credenciales
+  if (!user) {
+    throw new AuthServiceError("Credenciales inválidas", 401);
+  }
+
+  const passwordMatches = await bcrypt.compare(
+    validatedData.password,
+    user.passwordHash,
+  );
+
+  if (!passwordMatches) {
+    throw new AuthServiceError("Credenciales inválidas", 401);
+  }
+
+  // 4. Comprobar la configuración JWT
+  const jwtSecret = process.env.JWT_SECRET;
+
+  if (!jwtSecret || Buffer.byteLength(jwtSecret, "utf8") < 32) {
+    throw new Error("JWT_SECRET no está configurado correctamente");
+  }
+
+  // 5. Generar el token de acceso
+  const token = jwt.sign({ sub: user.id, email: user.email }, jwtSecret, {
+    expiresIn: jwtExpiresIn,
+  });
+
+  // 6. Devolver el usuario y el token
+  return {
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      createdAt: user.createdAt,
+    },
     token,
   };
 };

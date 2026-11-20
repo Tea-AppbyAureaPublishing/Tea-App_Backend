@@ -16,4 +16,16 @@ export const registerSchema = z.object({
   password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres"),
 });
 
+export const loginSchema = z.object({
+  email: z
+    .email("Introduce un correo electrónico válido")
+    .trim()
+    .toLowerCase()
+    .max(254),
+
+  password: z.string().min(1, "La contraseña es obligatoria"),
+});
+
+export type LoginInput = z.infer<typeof loginSchema>;
+
 export type RegisterInput = z.infer<typeof registerSchema>;

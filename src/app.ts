@@ -4,6 +4,7 @@ import cors from "cors";
 import { prisma } from "./config/database";
 import authRoutes from "./routes/auth.routes";
 import { errorHandler } from "./middlewares/error.middleware";
+import usersRoutes from "./routes/users.routes";
 
 const app = express();
 
@@ -41,5 +42,8 @@ app.get("/api/health/db", async (_req, res) => {
   }
 });
 
+app.use("/api/users", usersRoutes);
+
 app.use(errorHandler);
+
 export default app;
