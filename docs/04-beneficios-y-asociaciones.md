@@ -1,6 +1,6 @@
 # Auditoría de beneficios y asociaciones — Tea-App
 
-**Versión:** 1.0 · **Catálogos auditados:** 32 tés V1 y 24 infusiones publicables
+**Versión:** revisión de documentación · **Catálogos de referencia:** 32 tés V1 y catálogo de infusiones de investigación v2
 
 ## Criterio de modelado
 
@@ -80,13 +80,13 @@ Los 32 registros y sus relaciones se han recuperado directamente de `public_html
 |---|---|---|
 | Manzanilla | Sistema digestivo, Antioxidante | Uso tradicional digestivo de la flor; contiene apigenina y otros flavonoides/compuestos fenólicos. |
 | Menta Piperita | Sistema digestivo, Antioxidante | Uso tradicional digestivo de la hoja; la infusión contiene mentol y compuestos polifenólicos. |
-| Hinojo | Sistema digestivo, Tos, Congestión y resfriado, Bienestar menstrual, Antioxidante | Los frutos se usan tradicionalmente para molestias digestivas, tos asociada al resfriado y espasmos menstruales; contienen fenoles antioxidantes. |
+| Hinojo | Sistema digestivo, Tos, Congestión y resfriado, Bienestar menstrual, Antioxidante | Los frutos se usan tradicionalmente paramolestias digestivas, tos asociada al resfriado y espasmos menstruales; contienen fenoles antioxidantes. |
 | Anís Estrellado | Sistema digestivo, Antioxidante | Uso tradicional de los frutos en preparaciones digestivas y compuestos fenólicos con actividad antioxidante descrita. Usar solo Illicium verum alimentario; no extrapolar desde Pimpinella anisum ni desde Illicium anisatum. |
 | Hierba Luisa | Sistema digestivo, Relajación, Descanso y sueño, Estado de ánimo, Antioxidante | EMA incluye áreas de estrés/sueño y gastrointestinal; las infusiones acuosas presentan fenoles y actividad antioxidante en ensayos químicos. |
 | Valeriana | Relajación, Descanso y sueño | La raíz se asocia tradicionalmente con relajación y ayuda al sueño; la decocción acuosa contiene compuestos vegetales característicos. |
 | Tila | Relajación, Descanso y sueño, Congestión y resfriado | Uso tradicional relacionado con estrés leve/sueño y síntomas del resfriado; se emplean las flores. |
 | Melisa | Relajación, Sistema digestivo, Descanso y sueño, Estado de ánimo, Antioxidante | Uso tradicional digestivo, relajación y sueño; se ha estudiado además la relación con el estado de ánimo. Las hojas contienen ácido rosmarínico y otros fenoles. |
-| Pasiflora | Relajación, Descanso y sueño | Uso tradicional de las partes aéreas para estrés leve y sueño; las infusiones de pasiflora contienen fenoles/flavonoides, aunque el perfil depende de la especie. |
+| Pasiflora | Relajación, Descanso y sueño | Uso tradicional de las partes aéreas para estrés leve y sueño; las infusiones de pasifloracontienen fenoles/flavonoides, aunque el perfil depende de la especie. |
 | Lavanda | Relajación, Descanso y sueño, Antioxidante | Uso tradicional de determinadas preparaciones de flor para estrés leve y sueño; la flor contiene polifenoles y compuestos aromáticos. |
 | Cola de Caballo | Diurético, Antioxidante | Uso tradicional diurético de partes aéreas estériles; también se han identificado compuestos fenólicos en extractos acuosos. |
 | Diente de León | Sistema digestivo, Diurético, Apetito, Antioxidante | La raíz se asocia tradicionalmente con apetito y funciones digestivas/urinarias; contiene compuestos fenólicos. |
@@ -94,7 +94,7 @@ Los 32 registros y sus relaciones se han recuperado directamente de `public_html
 | Rooibos | Antioxidante | Las hojas y tallos contienen aspalatina y otros flavonoides; se han medido compuestos y capacidad antioxidante en infusiones. |
 | Hibisco (Agua de Jamaica) | Antioxidante, Circulación | Los cálices contienen antocianinas y ácidos fenólicos; estudios de infusiones/bebidas han observado resultados cardiovasculares preliminares, sin equivaler a una promesa terapéutica. |
 | Jengibre | Sistema digestivo, Apetito, Inflamación articular, Congestión y resfriado, Antioxidante | La raíz se asocia tradicionalmente con digestión, apetito, molestias articulares menores y síntomas del resfriado; contiene gingeroles y shogaoles. |
-| Jengibre con Limón | Sistema digestivo, Apetito, Congestión y resfriado, Antioxidante | Comparte los beneficios asociados al jengibre por contener 2 g de rizoma; no se atribuyen beneficios inmunitarios al limón ni a la mezcla sin datos de composición. |
+| Jengibre con Limón | Sistema digestivo, Apetito, Congestión y resfriado, Antioxidante | Comparte los beneficios asociados al jengibrepor contener 2 g de rizoma; no se atribuyen beneficios inmunitarios al limón ni a la mezcla sin datos de composición. |
 | Canela | Sistema digestivo, Antioxidante | La corteza contiene polifenoles y compuestos aromáticos; la EMA recoge usos tradicionales digestivos para determinadas preparaciones de corteza. |
 | Cúrcuma | Sistema digestivo, Antioxidante | El rizoma contiene curcuminoides y otros compuestos fenólicos; la EMA recoge uso tradicional digestivo para preparaciones de cúrcuma, aunque la cantidad extraída en una taza depende de la preparación. |
 | Tomillo | Tos, Congestión y resfriado, Sistema digestivo, Antioxidante | Uso tradicional de hojas y flores para tos asociada al resfriado; también contiene timol, carvacrol y compuestos fenólicos. |
@@ -157,4 +157,21 @@ Los 32 registros y sus relaciones se han recuperado directamente de `public_html
 
 ## Nota de implementación
 
-El seed v6 crea/actualiza el catálogo compartido de beneficios, sincroniza las 171 relaciones V1 de los 32 tés y sincroniza las relaciones de las 24 infusiones. `TeaBenefit` e `InfusionBenefit` siguen siendo tablas de unión muchos a muchos. La interfaz no debe distinguir el origen del beneficio. El seed no se ha ejecutado contra PostgreSQL.
+El seed v6 crea/actualiza el catálogo compartido de beneficios, sincroniza las 171 relaciones V1 de los 32 tés y sincroniza las relaciones de las 24 infusiones. `TeaBenefit` e `InfusionBenefit` siguen siendo tablas de unión muchos a muchos. La interfaz no debe distinguirel origen del beneficio. El seed no se ha ejecutado contra PostgreSQL.
+
+## Estado de implementación y mantenimiento (26/11/2026)
+
+Este documento conserva la auditoría de asociaciones y sus justificaciones. Para conocer los códigos y relaciones que realmente se cargan, consultar `prisma/seed.ts` y `prisma/schema.prisma`.
+
+El catálogo de beneficios es compartido conceptualmente por tés e infusiones, mientras que las relaciones de cada tipo de producto se representan mediante sus modelos de asociación correspondientes. No debe modificarse una asignación únicamente por similitud de nombres: debe conservarse la justificación y la fuente indicada en esta auditoría.
+
+### Revisión antes de ejecutar el seed
+
+1. Confirmar que los códigos de beneficios del documento coinciden con los códigos definidos en el seed.
+2. Confirmar que los nombres de los tés esperados coinciden con los registros existentes en la base de datos.
+3. Confirmar que el catálogo de infusiones corresponde a la versión de investigación que se pretende cargar.
+4. Ejecutar el seed solo en el entorno previsto y después verificar las relaciones resultantes.
+
+### Precaución editorial
+
+Los beneficios descritos son etiquetas informativas basadas en usos tradicionales o fuentes de investigación. No constituyen afirmaciones de eficacia clínica ni recomendaciones terapéuticas. Mantener las advertencias y matices de las justificaciones originales.

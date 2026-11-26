@@ -1,8 +1,8 @@
 # Entregable 3 — Especificación inicial de la API REST de Tea-App
 
-**Versión:** propuesta inicial del MVP · **Fecha:** 11/11/2026  
-**Base URL local:** `http://localhost:3000`  
-**Prefijo:** `/api`  
+**Versión:** revisión de alcance · **Fecha:** 26/11/2026
+**Base URL local:** `http://localhost:3000`
+**Prefijo:** `/api`
 **Formato:** JSON · **Autenticación:** JWT Bearer
 
 ## 1. Convenciones generales
@@ -42,7 +42,7 @@ Nunca se enviará `passwordHash` al cliente.
 - Enlaces de tienda: URL HTTP/HTTPS.
 - Paginación: `page` desde 1 y `limit` limitado (propuesta: máximo 50).
 
-## 2. Sprint 1 — Infraestructura y autenticación
+## 2. Endpoints implementados: infraestructura y autenticación
 
 El Sprint 1 implementa el backend base y conecta Angular. El registro será una funcionalidad de la web. Android se mantiene como frontend sin conexión al backend durante este sprint; no se implementa registro Android. La API de login y perfil autenticado quedará preparada para la integración posterior.
 
@@ -94,7 +94,7 @@ Petición:
 }
 ```
 
-Respuesta `200`: mismo formato de `user` y `token` que el registro.  
+Respuesta `200`: mismo formato de `user` y `token` que el registro.
 Error `401`: credenciales inválidas (mensaje genérico, sin revelar si el email existe).
 
 ### GET `/api/users/me`
@@ -110,9 +110,9 @@ Respuesta `200`:
 }
 ```
 
-## 3. Sprint 2 — Catálogo y recomendador
+## 3. Endpoints planificados: catálogo y recomendador
 
-Los endpoints siguientes forman parte del diseño objetivo; no se implementan en Sprint 1.
+Los endpoints siguientes representan el diseño objetivo del catálogo. No deben considerarse disponibles hasta que existan sus rutas, controladores, servicios, validaciones y pruebas correspondientes.
 
 | Método | Ruta | Auth | Descripción |
 |---|---|---:|---|
@@ -181,9 +181,9 @@ El primer catálogo contiene Manzanilla, Menta, Rooibos, Hibisco, Tila, Melisa, 
 }
 ```
 
-Los beneficios de tés e infusiones proceden del mismo catálogo `Benefit` y se devuelven con el mismo formato en ambas fichas. Las relaciones son muchos a muchos. Rooibos e hibisco se relacionan con `antioxidante` como etiqueta de compuestos antioxidantes, sin convertirla en una promesa clínica. Salvia y Jengibre con Limón se relacionan con `digestivo` por sus usos tradicionales o ingredientes; la mezcla no se equipara a una preparación medicinal estandarizada.
+Los beneficios de tés e infusiones proceden del mismo catálogo `Benefit` y se devuelven con el mismo formato en ambas fichas. Las relaciones son muchos a muchos. Rooibos e hibisco se relacionan con `antioxidante` como etiqueta de compuestos antioxidantes, sin convertirlaen una promesa clínica. Salvia y Jengibre con Limón se relacionan con `digestivo` por sus usos tradicionales o ingredientes; la mezcla no se equipara a una preparación medicinal estandarizada.
 
-## 5. Sprint 3 — Funcionalidades de usuario y tiendas
+## 5. Endpoints planificados: funcionalidades de usuario y tiendas
 
 Todas las rutas de esta sección requieren JWT, salvo los listados públicos de tiendas.
 
@@ -270,3 +270,32 @@ No se proponen operaciones CRUD públicas para administrar el catálogo general,
 - La ficha puede devolver `category` y `safetyNotes`.
 - Los filtros por beneficio y nota de cata mantienen la regla OR dentro de cada grupo y AND entre grupos.
 - Las fichas con advertencias deben mostrar `safetyNotes` en el detalle.
+
+## 9. Estado de implementación (26/11/2026)
+
+La estructura de código revisada incluye actualmente controladores, rutas, esquemas, servicios y middleware para autenticación y usuarios:
+
+- `src/controllers/auth.controller.ts`
+- `src/controllers/users.controller.ts`
+- `src/routes/auth.routes.ts`
+- `src/routes/users.routes.ts`
+- `src/schemas/auth.schema.ts`
+- `src/services/auth.service.ts`
+- `src/middlewares/auth.middleware.ts`
+- `src/middlewares/error.middleware.ts`
+
+Por tanto, la documentación de autenticación y perfil debe contrastarse con esos archivos antes de integrar el frontend. Las secciones de catálogo, favoritos, tés personales y tiendas se mantienen como planificación hasta verificar su implementación real.
+
+### Entornos y URL base
+
+- Desarrollo local: `http://localhost:3000` (si el servidor está configurado para ese puerto).
+- Supabase no expone la API REST de Tea-App: es el PostgreSQL remoto utilizado por Prisma.
+- La URL pública de la API para producción queda pendiente del despliegue.
+
+### Contrato de errores
+
+El middleware global centraliza los errores no gestionados. Los errores de validación y de negocio pueden tener tratamiento específico en los controladores. El contrato definitivo debe coincidir con las respuestas reales de `error.middleware.ts` y de cada controlador.
+
+### Regla de actualización
+
+Cada endpoint debe pasar de «planificado» a «implementado» únicamente cuando estén disponibles la ruta, el controlador/servicio correspondiente y una prueba que valide su comportamiento. No documentar ejemplos de respuesta como contrato definitivo si todavía son ejemplos de diseño.

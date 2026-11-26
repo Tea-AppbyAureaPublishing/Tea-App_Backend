@@ -1,6 +1,6 @@
 # Entregable 1 — Diagrama entidad-relación (DER) de Tea-App
 
-**Versión:** propuesta inicial del MVP · **Fecha:** 11/11/2026
+**Versión:** revisión de documentación · **Fecha:** 26/11/2026
 
 ## Alcance y decisiones de modelado
 
@@ -136,7 +136,7 @@ Los códigos siguientes aparecen en `js/teas-data.js` y deben conservarse al imp
 
 **Beneficios (código → etiqueta):** `animo` → Estado de Ánimo; `mental` → Fatiga Mental; `gripe` → Congestión y Resfriado; `circulacion` → Circulación; `detox` → Detox; `antioxidante` → Antioxidante; `peso` → Control de Peso; `digestivo` → Sistema Digestivo; `energía` → Energía; `articular` → Inflamación Articular; `inmune` → Sistema Inmune.
 
-**Notas de cata (código → etiqueta):** `hyf` → Herbal y Floral; `dulce` → Dulce; `afrutado` → Afrutado; `secos` → Frutos Secos; `umami` → Umami y Marino; `fresco` → Fresco; `lacteo` → Lácteo; `terroso` → Terroso; `robusto` → Robusto; `madera` → Madera.
+**Notas de cata (código → etiqueta):** `hyf` → Herbal y Floral; `dulce` → Dulce; `afrutado` → Afrutado; `secos` → Frutos Secos; `umami`→ Umami y Marino; `fresco` → Fresco; `lacteo` → Lácteo; `terroso` → Terroso; `robusto` → Robusto; `madera` → Madera.
 
 El ZIP revisado contiene **32 registros de té**. No se ha encontrado en esa versión un catálogo estructurado de infusiones; ese contenido debe definirse antes de importar datos de infusiones.
 
@@ -163,7 +163,7 @@ El ZIP revisado contiene **32 registros de té**. No se ha encontrado en esa ver
 5. La API debe validar que un enlace de tienda sea una URL HTTP/HTTPS válida.
 6. En MVP se cargarán tres tiendas como registros de `Store`; no se automatizará el scraping ni la sincronización de precios.
 7. La búsqueda por beneficios y notas seguirá el comportamiento de la versión 1: OR dentro de cada grupo y AND entre grupos. Si no se envía un grupo, no restringe resultados.
-8. Los textos de temperatura, tiempo y cantidad se conservan como texto porque los datos originales incluyen rangos y formatos variados (por ejemplo, `75 - 80 °C`, `1 - 2,5 minutos`, `5 - 6 gramos`).
+8. Los textos de temperatura, tiempo y cantidad se conservan como texto porque los datos originales incluyen rangos y formatos variados(por ejemplo, `75 - 80 °C`, `1 - 2,5 minutos`, `5 - 6 gramos`).
 
 ## Actualización: catálogo inicial de infusiones
 
@@ -173,9 +173,8 @@ Se añade el código `relajante` al catálogo `Benefit`. Las infusiones comparte
 
 `Infusion` incorpora `botanicalName` y `plantPart`. `InfusionPreparation` incorpora `method` y `waterVolumeMl`. Los mismos campos `method` y `waterVolumeMl` se añaden a `Preparation` para mantener simetría entre tés e infusiones.
 
-## Pendientes de validación antes de la primera migración
+## Pendientes de validación del modelo
 
-- Confirmar el catálogo de infusiones y sus atributos concretos: el ZIP de la versión 1 revisado contiene el catálogo `teas-data.js`; no se debe inventar un catálogo de infusiones a partir de esos datos.
 - Confirmar los nombres definitivos de las tres tiendas y sus dominios.
 - Confirmar si los tés personales necesitan imagen en la primera entrega o si el campo puede quedarse opcional.
 - Definir quién podrá crear/modificar el catálogo público. No se ha añadido un rol administrador porque todavía no está definido como requisito del MVP.
@@ -187,4 +186,20 @@ Se añade el código `relajante` al catálogo `Benefit`. Las infusiones comparte
 - `safetyNotes` almacena advertencias para mostrarlas en el detalle.
 - `isPublished` permite mantener fichas pendientes sin mostrarlas en el catálogo público.
 
-El catálogo contiene 24 registros publicables. Poleo Menta se ha eliminado del seed y de la base de datos mediante `deleteMany`; no forma parte del catálogo ni queda como registro pendiente.
+El catálogo y el estado de publicación deben verificarse contra `prisma/seed.ts` y la base de datos del entorno correspondiente. No debe asumirse que un registro heredado se elimina físicamente salvo que la migración o el seed actuales lo indiquen expresamente.
+
+## Estado de sincronización con Prisma (26/11/2026)
+
+`prisma/schema.prisma` es la fuente de verdad del modelo implementado. Este documento conserva decisiones de diseño y relaciones principales, pero no sustituye al esquema Prisma ni debe utilizarse para inferir campos que no estén definidos allí.
+
+En la revisión de TEA-107 se añadió al datasource PostgreSQL la propiedad `directUrl = env("DIRECT_URL")`, manteniendo `url = env("DATABASE_URL")`. Este cambio afecta a la configuración de conexión de Prisma, no añade una entidad ni modifica por sí mismo las relaciones del DER.
+
+También se validó el esquema con Prisma 6.19.0 en el entorno local y en la configuración de Supabase. Las migraciones aplicadas deben permanecer en `prisma/migrations/`; cualquier cambio estructural futuro debe actualizar conjuntamente `schema.prisma`, la migración correspondiente y este documento.
+
+### Cambios de preparación que deben reflejarse
+
+- `Preparation.method` es opcional.
+- `Preparation.waterVolumeMl` no debe documentarse con un valor por defecto antiguo: la migración `20261112204435_remove_preparation_water_volume_default` eliminó ese default.
+- La composición de infusiones forma parte de la migración `20261126130000_infusion_composition_catalog`. Para los nombres y cardinalidades exactos de sus modelos, consultar `prisma/schema.prisma`.
+
+Antes de publicar una nueva versión del DER, contrastar el diagrama y la lista de atributos con el esquema completo actual. La representación Mermaid de este documento es una vista resumida, no una exportación automática del modelo.

@@ -1,6 +1,6 @@
 # Catálogo de infusiones — Tea-App
 
-**Versión:** 4.0 · **Fichas publicables:** 29 · **Fuente de datos:** Excel de investigación v2.
+**Versión:** revisión de documentación · **Fecha:** 26/11/2026 · **Fuente de datos:** Excel de investigación v2.
 
 ## Fichas incluidas
 
@@ -54,11 +54,32 @@
 
 ## Importación
 
-1. Aplicar la migración con `npx prisma migrate dev`.
-2. Regenerar Prisma Client con `npx prisma generate`.
-3. Ejecutar `npm run db:seed`.
-4. Verificar en Prisma Studio que hay 29 infusiones publicadas y sus relaciones.
+1. Comprobar que se está utilizando el entorno correcto.
+2. En desarrollo local, aplicar las migraciones con `npx prisma migrate dev` cuando corresponda.
+3. En un entorno compartido o de pruebas, aplicar migraciones versionadas con `npx prisma migrate deploy`.
+4. Regenerar Prisma Client con `npx prisma generate`.
+5. Ejecutar `npm run db:seed` únicamente cuando se haya confirmado que el seed es adecuado para esa base de datos.
+6. Verificar en Prisma Studio el número de fichas publicadas y sus relaciones, contrastándolo con el catálogo vigente.
 
 ## Fuente
 
 `tea_app_29_infusiones_investigacion_beneficios_cata_preparacion_v2.xlsx`, hojas `Fichas de infusiones`, `Catálogo composición`, `Catálogo propiedades` y `Catálogo notas de cata`.
+
+## Nota de coherencia del catálogo (26/11/2026)
+
+Este documento contiene la relación de 29 fichas extraída del Excel de investigación v2. Otros documentos y versiones anteriores mencionan catálogos de 24 infusiones o un catálogo inicial de ocho infusiones. Esas cifras corresponden a cortes distintos del trabajo y no deben mezclarse.
+
+Para conocer el catálogo realmente cargado en una base de datos, comprobar `prisma/seed.ts` y consultar la tabla `infusions` en el entorno elegido. La cantidad de fichas publicables debe expresarse como un dato verificado en esa fecha, no como una constante de la arquitectura.
+
+El modelo de composición se incorporó mediante la migración `20261126130000_infusion_composition_catalog`. La estructura exacta de modelos, campos y relaciones debe consultarse en `prisma/schema.prisma`.
+
+## Precaución sobre datos de preparación
+
+Los valores de temperatura, tiempo, cantidad y volumen son datos descriptivos de preparación. No deben presentarse como dosis ni como recomendaciones médicas. Las advertencias de seguridad (`safetyNotes`, cuando estén definidas para una ficha) deben conservarse y mostrarse en el detalle correspondiente.
+
+## Fuente de verdad
+
+- Estructura: `prisma/schema.prisma`.
+- Datos iniciales: `prisma/seed.ts`.
+- Historial de cambios: `prisma/migrations/`.
+- Fuente documental de investigación: el Excel indicado en el apartado «Fuente».
