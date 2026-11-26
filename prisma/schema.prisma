@@ -141,8 +141,10 @@ model Infusion {
   name          String                  @unique @db.VarChar(150)
   description   String                  @db.Text
   botanicalName String?                 @db.VarChar(180)
-  plantPart     String?                 @db.VarChar(120)
-  category      String?                 @db.VarChar(100)
+  plantPart     String?                 @db.VarChar(120) // Campo heredado; las nuevas fichas usan plantParts.
+  plantParts    String[]                @default([])
+  category      String?                 @db.VarChar(100) // Campo heredado para compatibilidad.
+  compositions  InfusionComposition[]
   safetyNotes   String?                 @db.Text
   isPublished   Boolean                 @default(true)
   imageUrl      String?                 @db.VarChar(2048)
@@ -156,6 +158,27 @@ model Infusion {
 
   @@index([name])
   @@map("infusions")
+}
+
+model CompositionComponent {
+  id          Int                    @id @default(autoincrement())
+  name        String                 @unique @db.VarChar(160)
+  type        String                 @db.VarChar(80)
+  note        String?                @db.Text
+  infusions   InfusionComposition[]
+
+  @@map("composition_components")
+}
+
+model InfusionComposition {
+  infusionId  Int
+  componentId Int
+  infusion    Infusion            @relation(fields: [infusionId], references: [id], onDelete: Cascade)
+  component   CompositionComponent @relation(fields: [componentId], references: [id], onDelete: Restrict)
+
+  @@id([infusionId, componentId])
+  @@index([componentId])
+  @@map("infusion_compositions")
 }
 
 model InfusionBenefit {
@@ -184,7 +207,7 @@ model InfusionPreparation {
   id           Int       @id @default(autoincrement())
   infusionId   Int
   name         String    @default("Preparación principal") @db.VarChar(120)
-  method       String    @db.VarChar(80)
+  method       String    @db.VarChar(500)
   temperature  String    @db.VarChar(100)
   time         String    @db.VarChar(100)
   quantity     String    @db.VarChar(100)

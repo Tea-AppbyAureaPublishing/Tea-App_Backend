@@ -77,3 +77,8 @@ El seed sincroniza dentro de una transacción las asociaciones de beneficios de 
 `Android ──────┘`
 
 Android se conecta a la API en el sprint en que esté prevista su integración con backend. No se crean bases de datos independientes para web y Android.
+
+
+## Catálogo de infusiones (actualización 2026-11-26)
+
+El seed carga 29 fichas de infusiones desde el catálogo de investigación v2, reutilizando los catálogos compartidos `Benefit` y `TastingNote` con los tés. La composición de mezcla usa `CompositionComponent` + `InfusionComposition`, y las partes vegetales se guardan en `Infusion.plantParts`. Ejecuta primero `npx prisma migrate dev` y después `npm run db:seed`.
