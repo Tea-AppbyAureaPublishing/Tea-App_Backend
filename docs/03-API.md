@@ -164,6 +164,60 @@ Respuesta de lista propuesta:
 
 La ficha `GET /api/teas/:id` añadirá descripción completa, preparaciones, herramientas recomendadas y enlaces de tiendas. La ficha de infusión incluirá `botanicalName`, `plantPart` y preparaciones con `method`, `temperature`, `time`, `quantity` y `waterVolumeMl`.
 
+
+### Catálogos compartidos — TEA-95
+
+Los catálogos de beneficios y notas de cata son comunes a tés e infusiones. La API devuelve los registros de `Benefit` y `TastingNote`; las asociaciones concretas se consultan dentro de cada ficha de té o infusión.
+
+#### GET `/api/benefits`
+
+No requiere autenticación ni parámetros.
+
+Respuesta `200`:
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "code": "antioxidante",
+      "label": "Antioxidante"
+    }
+  ]
+}
+```
+
+Los registros se devuelven ordenados alfabéticamente por `label`.
+
+#### GET `/api/tasting-notes`
+
+No requiere autenticación ni parámetros.
+
+Respuesta `200`:
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "code": "dulce",
+      "label": "Dulce"
+    }
+  ]
+}
+```
+
+Los registros se devuelven ordenados alfabéticamente por `label`.
+
+#### Preparaciones
+
+No se crea un endpoint independiente para las preparaciones. Se devuelven dentro de la ficha correspondiente:
+
+- `GET /api/teas/:id`: incluye preparaciones, instrucciones y herramientas asociadas.
+- `GET /api/infusions/:id`: incluye preparaciones, método, temperatura, tiempo, cantidad, volumen de agua e instrucciones.
+
+Los campos de preparación conservan el modelo específico de cada tipo de producto. `waterVolumeMl` puede ser `null` en preparaciones de té; en las preparaciones de infusión tiene un valor numérico.
+
 ## 4. Datos del catálogo inicial de infusiones
 
 El primer catálogo contiene Manzanilla, Menta, Rooibos, Hibisco, Tila, Melisa, Hinojo y Jengibre. Cada ficha incluye nombre botánico, parte vegetal, descripción, beneficios opcionales, notas de cata y al menos una preparación.

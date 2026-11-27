@@ -6,6 +6,8 @@ import authRoutes from "./routes/auth.routes";
 import { errorHandler } from "./middlewares/error.middleware";
 import usersRoutes from "./routes/users.routes";
 import catalogRoutes from "./routes/catalog.routes";
+import benefitsRoutes from "./routes/benefits.routes";
+import tastingNotesRoutes from "./routes/tasting-notes.routes";
 
 const app = express();
 
@@ -46,6 +48,8 @@ app.get("/api/health/db", async (_req, res) => {
 app.use("/api/users", usersRoutes);
 
 app.use("/api", catalogRoutes);
+app.use("/api/benefits", benefitsRoutes);
+app.use("/api/tasting-notes", tastingNotesRoutes);
 
 app.use(errorHandler);
 
