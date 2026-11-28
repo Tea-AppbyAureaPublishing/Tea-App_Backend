@@ -4,6 +4,7 @@ import type { CatalogQuery } from "../schemas/catalog.schema";
 export const getTeas = async (query: CatalogQuery) => {
   const { page, limit, benefits, notes } = query;
 
+  // Filtros del catálogo
   const where = {
     ...(benefits?.length && {
       benefits: {
@@ -26,6 +27,7 @@ export const getTeas = async (query: CatalogQuery) => {
     }),
   };
 
+  // Consultamos los tés y el total de resultados
   const [teas, total] = await prisma.$transaction([
     prisma.tea.findMany({
       where,
@@ -34,10 +36,34 @@ export const getTeas = async (query: CatalogQuery) => {
       orderBy: { name: "asc" },
       include: {
         teaType: true,
-        benefits: { include: { benefit: true } },
-        tastingNotes: { include: { tastingNote: true } },
+
+        benefits: {
+          include: {
+            benefit: true,
+          },
+        },
+
+        tastingNotes: {
+          include: {
+            tastingNote: true,
+          },
+        },
+
+        preparations: {
+          select: {
+            id: true,
+            name: true,
+            method: true,
+            temperature: true,
+            time: true,
+            quantity: true,
+            waterVolumeMl: true,
+            isPrimary: true,
+          },
+        },
       },
     }),
+
     prisma.tea.count({ where }),
   ]);
 
@@ -45,20 +71,34 @@ export const getTeas = async (query: CatalogQuery) => {
     data: teas.map((tea) => ({
       id: tea.id,
       name: tea.name,
+      description: tea.description,
       type: {
         id: tea.teaType.id,
         name: tea.teaType.name,
       },
-      imageUrl: tea.imageUrl,
+
       benefits: tea.benefits.map(({ benefit }) => ({
         code: benefit.code,
         label: benefit.label,
       })),
+
       tastingNotes: tea.tastingNotes.map(({ tastingNote }) => ({
         code: tastingNote.code,
         label: tastingNote.label,
       })),
+
+      preparations: tea.preparations.map((preparation) => ({
+        id: preparation.id,
+        name: preparation.name,
+        method: preparation.method,
+        temperature: preparation.temperature,
+        time: preparation.time,
+        quantity: preparation.quantity,
+        waterVolumeMl: preparation.waterVolumeMl,
+        isPrimary: preparation.isPrimary,
+      })),
     })),
+
     pagination: {
       page,
       limit,
@@ -97,7 +137,6 @@ export const getTeaById = async (id: number) => {
     id: tea.id,
     name: tea.name,
     description: tea.description,
-    imageUrl: tea.imageUrl,
     type: {
       id: tea.teaType.id,
       name: tea.teaType.name,
@@ -194,7 +233,6 @@ export const getInfusions = async (query: CatalogQuery) => {
       plantPart: infusion.plantPart,
       plantParts: infusion.plantParts,
       category: infusion.category,
-      imageUrl: infusion.imageUrl,
       benefits: infusion.benefits.map(({ benefit }) => ({
         code: benefit.code,
         label: benefit.label,
@@ -245,7 +283,6 @@ export const getInfusionById = async (id: number) => {
     plantParts: infusion.plantParts,
     category: infusion.category,
     safetyNotes: infusion.safetyNotes,
-    imageUrl: infusion.imageUrl,
     benefits: infusion.benefits.map(({ benefit }) => ({
       code: benefit.code,
       label: benefit.label,

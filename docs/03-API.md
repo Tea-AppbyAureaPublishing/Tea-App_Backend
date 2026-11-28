@@ -46,14 +46,14 @@ Nunca se enviará `passwordHash` al cliente.
 
 El Sprint 1 implementa el backend base y conecta Angular. El registro será una funcionalidad de la web. Android se mantiene como frontend sin conexión al backend durante este sprint; no se implementa registro Android. La API de login y perfil autenticado quedará preparada para la integración posterior.
 
-| Método | Ruta | Auth | Descripción |
-|---|---|---:|---|
-| GET | `/health` | No | Estado del servidor y conectividad básica. |
-| POST | `/api/auth/register` | No | Registrar usuario desde Angular/web. |
-| POST | `/api/auth/login` | No | Iniciar sesión y obtener JWT. |
-| GET | `/api/users/me` | Sí | Obtener perfil del usuario autenticado. |
-| PATCH | `/api/users/me` | Sí | Actualizar nombre y/o email del usuario. |
-| PATCH | `/api/users/me/password` | Sí | Cambiar contraseña, si se mantiene dentro del alcance de cuenta del MVP. |
+| Método | Ruta                     | Auth | Descripción                                                              |
+| ------ | ------------------------ | ---: | ------------------------------------------------------------------------ |
+| GET    | `/health`                |   No | Estado del servidor y conectividad básica.                               |
+| POST   | `/api/auth/register`     |   No | Registrar usuario desde Angular/web.                                     |
+| POST   | `/api/auth/login`        |   No | Iniciar sesión y obtener JWT.                                            |
+| GET    | `/api/users/me`          |   Sí | Obtener perfil del usuario autenticado.                                  |
+| PATCH  | `/api/users/me`          |   Sí | Actualizar nombre y/o email del usuario.                                 |
+| PATCH  | `/api/users/me/password` |   Sí | Cambiar contraseña, si se mantiene dentro del alcance de cuenta del MVP. |
 
 ### POST `/api/auth/register`
 
@@ -114,15 +114,15 @@ Respuesta `200`:
 
 Los endpoints siguientes representan el diseño objetivo del catálogo. No deben considerarse disponibles hasta que existan sus rutas, controladores, servicios, validaciones y pruebas correspondientes.
 
-| Método | Ruta | Auth | Descripción |
-|---|---|---:|---|
-| GET | `/api/teas` | No | Listar tés con filtros y paginación. |
-| GET | `/api/teas/:id` | No | Obtener ficha completa de un té. |
-| GET | `/api/infusions` | No | Listar infusiones. |
-| GET | `/api/infusions/:id` | No | Obtener ficha de infusión. |
-| GET | `/api/tea-types` | No | Listar tipos de té. |
-| GET | `/api/benefits` | No | Listar beneficios disponibles. |
-| GET | `/api/tasting-notes` | No | Listar notas de cata disponibles. |
+| Método | Ruta                 | Auth | Descripción                          |
+| ------ | -------------------- | ---: | ------------------------------------ |
+| GET    | `/api/teas`          |   No | Listar tés con filtros y paginación. |
+| GET    | `/api/teas/:id`      |   No | Obtener ficha completa de un té.     |
+| GET    | `/api/infusions`     |   No | Listar infusiones.                   |
+| GET    | `/api/infusions/:id` |   No | Obtener ficha de infusión.           |
+| GET    | `/api/tea-types`     |   No | Listar tipos de té.                  |
+| GET    | `/api/benefits`      |   No | Listar beneficios disponibles.       |
+| GET    | `/api/tasting-notes` |   No | Listar notas de cata disponibles.    |
 
 ### Filtros de catálogo
 
@@ -148,7 +148,6 @@ Respuesta de lista propuesta:
       "id": 1,
       "name": "Té Sencha",
       "type": { "id": 1, "name": "Té Verde" },
-      "imageUrl": "img/ORN_Verde_osc.png",
       "benefits": ["antioxidante", "digestivo"],
       "tastingNotes": ["herbal-floral", "dulce", "umami", "fresco"]
     }
@@ -163,7 +162,6 @@ Respuesta de lista propuesta:
 ```
 
 La ficha `GET /api/teas/:id` añadirá descripción completa, preparaciones, herramientas recomendadas y enlaces de tiendas. La ficha de infusión incluirá `botanicalName`, `plantPart` y preparaciones con `method`, `temperature`, `time`, `quantity` y `waterVolumeMl`.
-
 
 ### Catálogos compartidos — TEA-95
 
@@ -241,21 +239,21 @@ Los beneficios de tés e infusiones proceden del mismo catálogo `Benefit` y se 
 
 Todas las rutas de esta sección requieren JWT, salvo los listados públicos de tiendas.
 
-| Método | Ruta | Auth | Descripción |
-|---|---|---:|---|
-| GET | `/api/favorites` | Sí | Consultar favoritos de tés e infusiones. |
-| POST | `/api/favorites/teas/:teaId` | Sí | Añadir té a favoritos. |
-| DELETE | `/api/favorites/teas/:teaId` | Sí | Quitar té de favoritos. |
-| POST | `/api/favorites/infusions/:infusionId` | Sí | Añadir infusión a favoritos. |
-| DELETE | `/api/favorites/infusions/:infusionId` | Sí | Quitar infusión de favoritos. |
-| GET | `/api/personal-teas` | Sí | Listar los tés propios del usuario autenticado. |
-| POST | `/api/personal-teas` | Sí | Crear un té propio. |
-| GET | `/api/personal-teas/:id` | Sí | Consultar un té propio del usuario. |
-| PATCH | `/api/personal-teas/:id` | Sí | Modificar un té propio del usuario. |
-| DELETE | `/api/personal-teas/:id` | Sí | Eliminar un té propio del usuario. |
-| GET | `/api/stores` | No | Consultar las tres tiendas configuradas. |
-| GET | `/api/teas/:id/stores` | No | Consultar enlaces de compra de un té. |
-| GET | `/api/infusions/:id/stores` | No | Consultar enlaces de compra de una infusión. |
+| Método | Ruta                                   | Auth | Descripción                                     |
+| ------ | -------------------------------------- | ---: | ----------------------------------------------- |
+| GET    | `/api/favorites`                       |   Sí | Consultar favoritos de tés e infusiones.        |
+| POST   | `/api/favorites/teas/:teaId`           |   Sí | Añadir té a favoritos.                          |
+| DELETE | `/api/favorites/teas/:teaId`           |   Sí | Quitar té de favoritos.                         |
+| POST   | `/api/favorites/infusions/:infusionId` |   Sí | Añadir infusión a favoritos.                    |
+| DELETE | `/api/favorites/infusions/:infusionId` |   Sí | Quitar infusión de favoritos.                   |
+| GET    | `/api/personal-teas`                   |   Sí | Listar los tés propios del usuario autenticado. |
+| POST   | `/api/personal-teas`                   |   Sí | Crear un té propio.                             |
+| GET    | `/api/personal-teas/:id`               |   Sí | Consultar un té propio del usuario.             |
+| PATCH  | `/api/personal-teas/:id`               |   Sí | Modificar un té propio del usuario.             |
+| DELETE | `/api/personal-teas/:id`               |   Sí | Eliminar un té propio del usuario.              |
+| GET    | `/api/stores`                          |   No | Consultar las tres tiendas configuradas.        |
+| GET    | `/api/teas/:id/stores`                 |   No | Consultar enlaces de compra de un té.           |
+| GET    | `/api/infusions/:id/stores`            |   No | Consultar enlaces de compra de una infusión.    |
 
 ### POST `/api/personal-teas`
 
