@@ -57,7 +57,6 @@ export const getTeas = async (query: CatalogQuery) => {
             temperature: true,
             time: true,
             quantity: true,
-            waterVolumeMl: true,
             isPrimary: true,
           },
         },
@@ -94,7 +93,6 @@ export const getTeas = async (query: CatalogQuery) => {
         temperature: preparation.temperature,
         time: preparation.time,
         quantity: preparation.quantity,
-        waterVolumeMl: preparation.waterVolumeMl,
         isPrimary: preparation.isPrimary,
       })),
     })),
@@ -156,7 +154,6 @@ export const getTeaById = async (id: number) => {
       temperature: preparation.temperature,
       time: preparation.time,
       quantity: preparation.quantity,
-      waterVolumeMl: preparation.waterVolumeMl,
       instructions: preparation.instructions,
       isPrimary: preparation.isPrimary,
       tools: preparation.tools.map(({ tool }) => ({
@@ -186,7 +183,6 @@ export const getInfusions = async (query: CatalogQuery) => {
   const { page, limit, benefits, notes } = query;
 
   const where = {
-    isPublished: true,
     ...(benefits?.length && {
       benefits: {
         some: {
@@ -230,9 +226,7 @@ export const getInfusions = async (query: CatalogQuery) => {
       id: infusion.id,
       name: infusion.name,
       botanicalName: infusion.botanicalName,
-      plantPart: infusion.plantPart,
       plantParts: infusion.plantParts,
-      category: infusion.category,
       benefits: infusion.benefits.map(({ benefit }) => ({
         code: benefit.code,
         label: benefit.label,
@@ -259,7 +253,6 @@ export const getInfusionById = async (id: number) => {
   const infusion = await prisma.infusion.findFirst({
     where: {
       id,
-      isPublished: true,
     },
     include: {
       benefits: {
@@ -279,9 +272,7 @@ export const getInfusionById = async (id: number) => {
     name: infusion.name,
     description: infusion.description,
     botanicalName: infusion.botanicalName,
-    plantPart: infusion.plantPart,
     plantParts: infusion.plantParts,
-    category: infusion.category,
     safetyNotes: infusion.safetyNotes,
     benefits: infusion.benefits.map(({ benefit }) => ({
       code: benefit.code,
@@ -298,7 +289,6 @@ export const getInfusionById = async (id: number) => {
       temperature: preparation.temperature,
       time: preparation.time,
       quantity: preparation.quantity,
-      waterVolumeMl: preparation.waterVolumeMl,
       instructions: preparation.instructions,
       isPrimary: preparation.isPrimary,
     })),

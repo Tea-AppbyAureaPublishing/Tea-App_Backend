@@ -49,7 +49,7 @@ describe("Catálogos compartidos", () => {
   });
 
   describe("Preparaciones en las fichas", () => {
-    it("debe incluir los campos de preparación en la ficha de un té y no devolver imageUrl", async () => {
+    it("debe incluir los campos de preparación definidos en el esquema en la ficha de un té y no devolver imageUrl", async () => {
       const tea = await prisma.tea.findFirst({
         select: { id: true },
         orderBy: { id: "asc" },
@@ -73,16 +73,11 @@ describe("Catálogos compartidos", () => {
             quantity: expect.any(String),
           }),
         );
-        expect(
-          preparation.waterVolumeMl === null ||
-            typeof preparation.waterVolumeMl === "number",
-        ).toBe(true);
       }
     });
 
-    it("debe incluir los campos de preparación en la ficha de una infusión publicada y no devolver imageUrl", async () => {
+    it("debe incluir los campos de preparación en la ficha de una infusión y no devolver imageUrl", async () => {
       const infusion = await prisma.infusion.findFirst({
-        where: { isPublished: true },
         select: { id: true },
         orderBy: { id: "asc" },
       });
@@ -104,7 +99,6 @@ describe("Catálogos compartidos", () => {
             temperature: expect.any(String),
             time: expect.any(String),
             quantity: expect.any(String),
-            waterVolumeMl: expect.any(Number),
           }),
         );
       }
