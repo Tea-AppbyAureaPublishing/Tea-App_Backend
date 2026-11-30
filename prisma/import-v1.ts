@@ -245,7 +245,6 @@ async function main() {
         data: {
           name: String(row.name),
           description: String(row.description),
-          imageUrl: row.image === null ? null : String(row.image),
           teaTypeId,
         },
       });
@@ -270,7 +269,6 @@ async function main() {
           temperature: String(row.temperature),
           time: String(row.brew_time),
           quantity: String(row.amount),
-          waterVolumeMl: null,
           isPrimary: !preparationIdByTeaOldId.has(oldTeaId),
         },
       });

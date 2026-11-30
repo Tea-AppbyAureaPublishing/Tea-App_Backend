@@ -40,9 +40,6 @@ model Tea {
   teaTypeId      Int
   name           String             @unique @db.VarChar(150)
   description    String             @db.Text
-  imageUrl       String?            @db.VarChar(2048)
-  createdAt      DateTime           @default(now())
-  updatedAt      DateTime           @updatedAt
   teaType        TeaType            @relation(fields: [teaTypeId], references: [id], onDelete: Restrict)
   benefits       TeaBenefit[]
   tastingNotes   TeaTastingNote[]
@@ -51,7 +48,6 @@ model Tea {
   storeListings  TeaStoreListing[]
 
   @@index([teaTypeId])
-  @@index([name])
   @@map("teas")
 }
 
@@ -103,11 +99,10 @@ model Preparation {
   id           Int                @id @default(autoincrement())
   teaId        Int
   name         String             @default("Preparación principal") @db.VarChar(120)
-  method       String?             @db.VarChar(80)
+  method       String?            @db.VarChar(80)
   temperature  String             @db.VarChar(100)
   time         String             @db.VarChar(100)
   quantity     String             @db.VarChar(100)
-  waterVolumeMl Int?              
   instructions String?            @db.Text
   isPrimary    Boolean            @default(false)
   tea          Tea                @relation(fields: [teaId], references: [id], onDelete: Cascade)
@@ -142,22 +137,15 @@ model Infusion {
   name          String                  @unique @db.VarChar(150)
   description   String                  @db.Text
   botanicalName String?                 @db.VarChar(180)
-  plantPart     String?                 @db.VarChar(120) // Campo heredado; las nuevas fichas usan plantParts.
   plantParts    String[]                @default([])
-  category      String?                 @db.VarChar(100) // Campo heredado para compatibilidad.
   compositions  InfusionComposition[]
   safetyNotes   String?                 @db.Text
-  isPublished   Boolean                 @default(true)
-  imageUrl      String?                 @db.VarChar(2048)
-  createdAt     DateTime                @default(now())
-  updatedAt     DateTime                @updatedAt
   benefits      InfusionBenefit[]
   tastingNotes  InfusionTastingNote[]
   preparations  InfusionPreparation[]
   favorites     InfusionFavorite[]
   storeListings InfusionStoreListing[]
 
-  @@index([name])
   @@map("infusions")
 }
 
@@ -212,7 +200,6 @@ model InfusionPreparation {
   temperature  String    @db.VarChar(100)
   time         String    @db.VarChar(100)
   quantity     String    @db.VarChar(100)
-  waterVolumeMl Int      @default(250)
   instructions String?   @db.Text
   isPrimary    Boolean   @default(false)
   infusion     Infusion  @relation(fields: [infusionId], references: [id], onDelete: Cascade)
@@ -252,7 +239,6 @@ model PersonalTea {
   userId       Int
   name         String                  @db.VarChar(150)
   description  String?                 @db.Text
-  imageUrl     String?                 @db.VarChar(2048)
   createdAt    DateTime                @default(now())
   updatedAt    DateTime                @updatedAt
   user         User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -260,7 +246,6 @@ model PersonalTea {
   tastingNotes PersonalTeaTastingNote[]
   preparations PersonalTeaPreparation[]
 
-  @@index([userId])
   @@unique([userId, name])
   @@map("personal_teas")
 }
@@ -288,14 +273,13 @@ model PersonalTeaTastingNote {
 }
 
 model PersonalTeaPreparation {
-  id           Int         @id @default(autoincrement())
+  id            Int         @id @default(autoincrement())
   personalTeaId Int
   name         String      @default("Preparación principal") @db.VarChar(120)
   method       String?     @db.VarChar(80)
   temperature  String?     @db.VarChar(100)
   time         String?     @db.VarChar(100)
   quantity     String?     @db.VarChar(100)
-  waterVolumeMl Int?        @default(250)
   instructions String?     @db.Text
   personalTea  PersonalTea @relation(fields: [personalTeaId], references: [id], onDelete: Cascade)
 

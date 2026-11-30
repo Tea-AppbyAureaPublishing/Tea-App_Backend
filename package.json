@@ -14,7 +14,8 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/src/server.js",
-    "test": "jest --runInBand"
+    "test": "jest --runInBand",
+    "db:verify:catalog": "tsx prisma/verify-catalog.ts"
   },
   "dependencies": {
     "@prisma/client": "6.19.0",
