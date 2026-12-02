@@ -1,73 +1,113 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "../config/database";
-import type { CatalogQuery } from "../schemas/catalog.schema";
+import type { CatalogQuery, TeaCatalogQuery } from "../schemas/catalog.schema";
 
-export const getTeas = async (query: CatalogQuery) => {
-  const { page, limit, benefits, notes } = query;
+export const getTeas = async (query: TeaCatalogQuery) => {
+  const { page, limit, benefits, notes, search, types, sort } = query;
 
-  // Filtros del catálogo
-  const where = {
-    ...(benefits?.length && {
-      benefits: {
-        some: {
-          benefit: {
-            code: { in: benefits },
-          },
-        },
-      },
-    }),
+  // Construimos las condiciones SQL con parámetros enlazados por Prisma.
+  // unaccent(lower(...)) permite buscar sin distinguir mayúsculas ni tildes.
+  const conditions = [];
 
-    ...(notes?.length && {
-      tastingNotes: {
-        some: {
-          tastingNote: {
-            code: { in: notes },
-          },
-        },
-      },
-    }),
-  };
+  if (search) {
+    conditions.push(
+      Prisma.sql`unaccent(lower(t."name")) LIKE unaccent(lower(${"%" + search + "%"}))`,
+    );
+  }
 
-  // Consultamos los tés y el total de resultados
-  const [teas, total] = await prisma.$transaction([
-    prisma.tea.findMany({
-      where,
-      skip: (page - 1) * limit,
-      take: limit,
-      orderBy: { name: "asc" },
-      include: {
-        teaType: true,
+  if (types?.length) {
+    conditions.push(Prisma.sql`
+      EXISTS (
+        SELECT 1
+        FROM "tea_types" tt
+        WHERE tt."id" = t."teaTypeId"
+          AND unaccent(lower(tt."name")) IN (
+            ${Prisma.join(types.map((type) => Prisma.sql`unaccent(lower(${type}))`))}
+          )
+      )
+    `);
+  }
 
-        benefits: {
-          include: {
-            benefit: true,
-          },
-        },
+  if (benefits?.length) {
+    conditions.push(Prisma.sql`
+      EXISTS (
+        SELECT 1
+        FROM "tea_benefits" tb
+        INNER JOIN "benefits" b ON b."id" = tb."benefitId"
+        WHERE tb."teaId" = t."id"
+          AND b."code" IN (${Prisma.join(benefits)})
+      )
+    `);
+  }
 
-        tastingNotes: {
-          include: {
-            tastingNote: true,
-          },
-        },
+  if (notes?.length) {
+    conditions.push(Prisma.sql`
+      EXISTS (
+        SELECT 1
+        FROM "tea_tasting_notes" tn
+        INNER JOIN "tasting_notes" n ON n."id" = tn."tastingNoteId"
+        WHERE tn."teaId" = t."id"
+          AND n."code" IN (${Prisma.join(notes)})
+      )
+    `);
+  }
 
-        preparations: {
-          select: {
-            id: true,
-            name: true,
-            method: true,
-            temperature: true,
-            time: true,
-            quantity: true,
-            isPrimary: true,
-          },
-        },
-      },
-    }),
+  const whereSql = conditions.length
+    ? Prisma.sql`WHERE ${Prisma.join(conditions, " AND ")}`
+    : Prisma.empty;
 
-    prisma.tea.count({ where }),
+  const orderSql = sort === "desc" ? Prisma.sql`DESC` : Prisma.sql`ASC`;
+
+  // La consulta SQL devuelve los IDs ya filtrados y ordenados.
+  // Después Prisma recupera las relaciones y conserva el orden calculado.
+  const [matchingRows, countRows] = await prisma.$transaction([
+    prisma.$queryRaw<Array<{ id: number }>>(Prisma.sql`
+      SELECT t."id"
+      FROM "teas" t
+      ${whereSql}
+      ORDER BY unaccent(lower(t."name")) ${orderSql}, t."id" ASC
+      LIMIT ${limit}
+      OFFSET ${(page - 1) * limit}
+    `),
+    prisma.$queryRaw<Array<{ total: bigint }>>(Prisma.sql`
+      SELECT COUNT(*)::bigint AS total
+      FROM "teas" t
+      ${whereSql}
+    `),
   ]);
 
+  const ids = matchingRows.map((row) => row.id);
+  const teas = ids.length
+    ? await prisma.tea.findMany({
+        where: { id: { in: ids } },
+        include: {
+          teaType: true,
+          benefits: { include: { benefit: true } },
+          tastingNotes: { include: { tastingNote: true } },
+          preparations: {
+            select: {
+              id: true,
+              name: true,
+              method: true,
+              temperature: true,
+              time: true,
+              quantity: true,
+              isPrimary: true,
+            },
+          },
+        },
+      })
+    : [];
+
+  const teasById = new Map(teas.map((tea) => [tea.id, tea]));
+  const orderedTeas = ids
+    .map((id) => teasById.get(id))
+    .filter((tea): tea is (typeof teas)[number] => tea !== undefined);
+
+  const total = Number(countRows[0]?.total ?? 0n);
+
   return {
-    data: teas.map((tea) => ({
+    data: orderedTeas.map((tea) => ({
       id: tea.id,
       name: tea.name,
       description: tea.description,
@@ -75,17 +115,14 @@ export const getTeas = async (query: CatalogQuery) => {
         id: tea.teaType.id,
         name: tea.teaType.name,
       },
-
       benefits: tea.benefits.map(({ benefit }) => ({
         code: benefit.code,
         label: benefit.label,
       })),
-
       tastingNotes: tea.tastingNotes.map(({ tastingNote }) => ({
         code: tastingNote.code,
         label: tastingNote.label,
       })),
-
       preparations: tea.preparations.map((preparation) => ({
         id: preparation.id,
         name: preparation.name,
@@ -96,7 +133,6 @@ export const getTeas = async (query: CatalogQuery) => {
         isPrimary: preparation.isPrimary,
       })),
     })),
-
     pagination: {
       page,
       limit,
@@ -192,6 +228,7 @@ export const getInfusions = async (query: CatalogQuery) => {
         },
       },
     }),
+
     ...(notes?.length && {
       tastingNotes: {
         some: {
@@ -213,11 +250,15 @@ export const getInfusions = async (query: CatalogQuery) => {
         benefits: {
           include: { benefit: true },
         },
+
         tastingNotes: {
           include: { tastingNote: true },
         },
+
+        preparations: true,
       },
     }),
+
     prisma.infusion.count({ where }),
   ]);
 
@@ -225,17 +266,33 @@ export const getInfusions = async (query: CatalogQuery) => {
     data: infusions.map((infusion) => ({
       id: infusion.id,
       name: infusion.name,
+      description: infusion.description,
       botanicalName: infusion.botanicalName,
       plantParts: infusion.plantParts,
+      safetyNotes: infusion.safetyNotes,
+
       benefits: infusion.benefits.map(({ benefit }) => ({
         code: benefit.code,
         label: benefit.label,
       })),
+
       tastingNotes: infusion.tastingNotes.map(({ tastingNote }) => ({
         code: tastingNote.code,
         label: tastingNote.label,
       })),
+
+      preparations: infusion.preparations.map((preparation) => ({
+        id: preparation.id,
+        name: preparation.name,
+        method: preparation.method,
+        temperature: preparation.temperature,
+        time: preparation.time,
+        quantity: preparation.quantity,
+        instructions: preparation.instructions,
+        isPrimary: preparation.isPrimary,
+      })),
     })),
+
     pagination: {
       page,
       limit,

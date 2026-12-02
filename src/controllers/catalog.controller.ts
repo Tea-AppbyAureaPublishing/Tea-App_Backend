@@ -5,7 +5,11 @@ import {
   getInfusions,
   getInfusionById,
 } from "../services/catalog.service";
-import { catalogQuerySchema, catalogIdSchema } from "../schemas/catalog.schema";
+import {
+  catalogQuerySchema,
+  teaCatalogQuerySchema,
+  catalogIdSchema,
+} from "../schemas/catalog.schema";
 
 export const getTeasController = async (
   req: Request,
@@ -13,7 +17,7 @@ export const getTeasController = async (
   next: NextFunction,
 ) => {
   try {
-    const query = catalogQuerySchema.parse(req.query);
+    const query = teaCatalogQuerySchema.parse(req.query);
     const result = await getTeas(query);
     res.status(200).json(result);
   } catch (error) {
