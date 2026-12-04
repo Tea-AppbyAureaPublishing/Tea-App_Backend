@@ -13,7 +13,17 @@ const app = express();
 
 // Middlewares de seguridad
 app.use(helmet());
-app.use(cors());
+const allowedOrigins = [
+  "http://localhost:4200",
+  process.env.CORS_ORIGIN,
+].filter((origin): origin is string => Boolean(origin));
+
+app.use(
+  cors({
+    origin: allowedOrigins,
+    credentials: true,
+  }),
+);
 
 // Permitir recibir JSON
 app.use(express.json());
