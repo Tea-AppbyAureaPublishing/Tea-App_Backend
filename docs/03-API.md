@@ -148,18 +148,118 @@ Devuelve la información del usuario asociado al token, sin exponer información
 
 ---
 
-## 4. Catálogo de tés
+## 4. Favoritos
+
+Los favoritos requieren una sesión autenticada. El usuario se identifica exclusivamente mediante el JWT; el cliente no envía ni puede elegir el `userId`.
+
+La API reúne los tés y las infusiones en una única colección, aunque internamente se mantienen sus relaciones independientes (`TeaFavorite` e `InfusionFavorite`). Los tés personales no forman parte de esta funcionalidad.
+
+### 4.1. Endpoints
+
+| Método | Ruta | Autenticación | Descripción |
+| ------ | ---- | ------------- | ----------- |
+| GET | `/api/favorites` | Sí | Consultar todos los favoritos del usuario. |
+| POST | `/api/favorites` | Sí | Añadir un té o una infusión a favoritos. |
+| DELETE | `/api/favorites/:type/:id` | Sí | Quitar un elemento de favoritos sin eliminarlo del catálogo. |
+
+El parámetro `type` admite exclusivamente `tea` o `infusion`.
+
+### 4.2. Consultar favoritos
+
+**GET `/api/favorites`**
+
+Devuelve una única lista que puede contener ambos tipos de elementos. La colección se ordena por fecha de incorporación, de más reciente a más antigua.
+
+Ejemplo de respuesta:
+
+```json
+{
+  "data": [
+    {
+      "id": 12,
+      "type": "tea",
+      "name": "Té Assam",
+      "description": "Descripción del té",
+      "teaType": {
+        "id": 1,
+        "name": "Té Negro"
+      },
+      "createdAt": "2026-12-07T10:00:00.000Z"
+    },
+    {
+      "id": 4,
+      "type": "infusion",
+      "name": "Manzanilla",
+      "description": "Descripción de la infusión",
+      "botanicalName": "Matricaria chamomilla",
+      "plantParts": ["Flores"],
+      "safetyNotes": null,
+      "createdAt": "2026-12-07T09:00:00.000Z"
+    }
+  ]
+}
+```
+
+Los campos específicos dependen del tipo: los tés incluyen `teaType`; las infusiones incluyen `botanicalName`, `plantParts` y `safetyNotes`.
+
+### 4.3. Añadir un favorito
+
+**POST `/api/favorites`**
+
+Petición para añadir un té:
+
+```json
+{
+  "type": "tea",
+  "itemId": 12
+}
+```
+
+Petición para añadir una infusión:
+
+```json
+{
+  "type": "infusion",
+  "itemId": 4
+}
+```
+
+- Devuelve `201` cuando se crea la relación de favorito.
+- Devuelve `200` si el elemento ya estaba guardado. La operación es idempotente y no genera duplicados.
+- Devuelve `400` si el tipo o el identificador no son válidos.
+- Devuelve `404` si el té o la infusión no existe.
+
+### 4.4. Eliminar un favorito
+
+**DELETE `/api/favorites/:type/:id`**
+
+Ejemplos:
+
+```http
+DELETE /api/favorites/tea/12
+DELETE /api/favorites/infusion/4
+```
+
+La operación elimina únicamente la relación entre el usuario y el elemento. **No elimina el té ni la infusión del catálogo.**
+
+La respuesta es `200`, tanto si se ha eliminado una relación como si el elemento ya no estaba en favoritos. El campo `data.deleted` indica si se eliminó una relación (`true`) o no existía (`false`).
+
+Todas las rutas de favoritos devuelven `401` si falta el JWT o no es válido.
+
+---
+
+## 5. Catálogo de tés
 
 Los endpoints del catálogo se encuentran implementados y desplegados en producción. Su funcionamiento se ha comprobado durante la integración de Android correspondiente a TEA-96.
 
-### 4.1. Endpoints disponibles
+### 5.1. Endpoints disponibles
 
 | Método | Ruta            | Autenticación | Estado                 |
 | ------ | --------------- | ------------- | ---------------------- |
 | GET    | `/api/teas`     | No            | Implementado y probado |
 | GET    | `/api/teas/:id` | No            | Implementado y probado |
 
-### 4.2. Listado de tés
+### 5.2. Listado de tés
 
 **GET `/api/teas`**
 
@@ -212,7 +312,7 @@ Ejemplo de respuesta:
 
 El ejemplo representa la estructura general de la respuesta; los valores concretos dependen de los datos almacenados.
 
-### 4.3. Búsqueda y filtros
+### 5.3. Búsqueda y filtros
 
 La API permite combinar distintos criterios de consulta.
 
@@ -235,7 +335,7 @@ Las reglas de filtrado son:
 
 Los parámetros de búsqueda y filtrado pueden combinarse.
 
-### 4.4. Detalle de un té
+### 5.4. Detalle de un té
 
 **GET `/api/teas/:id`**
 
@@ -253,18 +353,18 @@ Los campos opcionales pueden devolver `null` o colecciones vacías cuando no exi
 
 ---
 
-## 5. Catálogos compartidos
+## 6. Catálogos compartidos
 
 Los beneficios y las notas de cata son catálogos comunes a los tés y las infusiones.
 
-### 5.1. Endpoints
+### 6.1. Endpoints
 
 | Método | Ruta                 | Autenticación | Estado                 |
 | ------ | -------------------- | ------------- | ---------------------- |
 | GET    | `/api/benefits`      | No            | Implementado y probado |
 | GET    | `/api/tasting-notes` | No            | Implementado y probado |
 
-### 5.2. Beneficios
+### 6.2. Beneficios
 
 **GET `/api/benefits`**
 
@@ -284,7 +384,7 @@ Ejemplo de respuesta:
 }
 ```
 
-### 5.3. Notas de cata
+### 6.3. Notas de cata
 
 **GET `/api/tasting-notes`**
 
