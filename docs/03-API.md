@@ -1,7 +1,7 @@
 # Entregable 3 — Especificación de la API REST de Tea-App
 
 **Versión:** Integración y validación Android  
-**Fecha de actualización:** 07/12/2026  
+**Fecha de actualización:** 08/12/2026
 **Base URL local:** `http://localhost:3000`  
 **Base URL producción:** `https://api.aureapublishing.com`  
 **Prefijo de API:** `/api`  
@@ -407,3 +407,210 @@ Ejemplo de respuesta:
 Ambos catálogos se devuelven ordenados alfabéticamente por `label`.
 
 Las asociaciones específicas se consultan dentro de las fichas de cada producto.
+
+---
+
+## 7. Registros personales
+
+Los registros personales permiten a cada usuario gestionar sus propios tés e infusiones, independientemente del catálogo público.
+
+Estos registros son privados: cada operación utiliza la identidad obtenida del JWT y solo permite consultar, modificar o eliminar los elementos pertenecientes al usuario autenticado.
+
+Los tipos admitidos son:
+
+- `TEA`: té.
+- `INFUSION`: infusión.
+
+Los registros personales no se incorporan al catálogo público ni a la lista de favoritos.
+
+### 7.1. Endpoints
+
+Todas las rutas requieren autenticación JWT.
+
+| Método | Ruta | Autenticación | Descripción |
+| ------ | ---- | ------------- | ----------- |
+| GET | `/api/personal-teas` | Sí | Listar los registros personales del usuario. |
+| GET | `/api/personal-teas/:id` | Sí | Consultar un registro personal. |
+| POST | `/api/personal-teas` | Sí | Crear un registro personal. |
+| PATCH | `/api/personal-teas/:id` | Sí | Actualizar un registro personal. |
+| DELETE | `/api/personal-teas/:id` | Sí | Eliminar un registro personal. |
+
+### 7.2. Estructura de los datos
+
+Los campos admitidos para crear un registro son:
+
+| Campo | Tipo | Obligatorio | Descripción |
+| ----- | ---- | ----------- | ----------- |
+| `name` | string | Sí | Nombre del té o la infusión. Entre 2 y 150 caracteres. |
+| `type` | string | Sí | Tipo de registro: `TEA` o `INFUSION`. |
+| `description` | string o null | No | Descripción del registro. |
+| `benefitIds` | number[] | No | Identificadores de beneficios asociados. |
+| `tastingNoteIds` | number[] | No | Identificadores de notas de cata asociadas. |
+| `preparations` | array | No | Métodos y datos de preparación. |
+
+Cada elemento de `preparations` admite los siguientes campos:
+
+| Campo | Tipo | Obligatorio | Descripción |
+| ----- | ---- | ----------- | ----------- |
+| `name` | string | No | Nombre de la preparación. Máximo 120 caracteres. |
+| `method` | string o null | No | Método de preparación. |
+| `temperature` | string o null | No | Temperatura del agua. |
+| `time` | string o null | No | Tiempo de preparación. |
+| `quantity` | string o null | No | Cantidad utilizada. |
+| `instructions` | string o null | No | Instrucciones adicionales. |
+
+Los identificadores de beneficios y notas de cata deben existir en sus respectivos catálogos. No se admiten identificadores repetidos dentro de cada lista.
+
+### 7.3. Listar registros personales
+
+**GET `/api/personal-teas`**
+
+Devuelve todos los registros personales pertenecientes al usuario autenticado, ordenados por fecha de actualización descendente.
+
+Ejemplo de respuesta:
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "userId": 10,
+      "name": "Mi té verde",
+      "type": "TEA",
+      "description": "Té verde de uso personal",
+      "benefits": [],
+      "tastingNotes": [],
+      "preparations": []
+    }
+  ]
+}
+```
+
+Las colecciones de beneficios, notas de cata y preparaciones contienen las relaciones y los datos asociados disponibles para cada registro.
+
+### 7.4. Consultar un registro
+
+**GET `/api/personal-teas/:id`**
+
+Devuelve un registro personal concreto, incluyendo sus beneficios, notas de cata y preparaciones.
+
+Ejemplo:
+
+```http
+GET /api/personal-teas/1
+```
+
+La respuesta contiene el registro dentro de `data`.
+
+- Devuelve `404` si el registro no existe o no pertenece al usuario autenticado.
+- Devuelve `401` si falta el JWT o no es válido.
+
+### 7.5. Crear un registro personal
+
+**POST `/api/personal-teas`**
+
+Ejemplo de petición:
+
+```json
+{
+  "name": "Mi manzanilla",
+  "type": "INFUSION",
+  "description": "Infusión para tomar por la noche",
+  "benefitIds": [1, 2],
+  "tastingNoteIds": [3],
+  "preparations": [
+    {
+      "name": "Preparación habitual",
+      "method": "Infusión",
+      "temperature": "90 °C",
+      "time": "5 minutos",
+      "quantity": "2 gramos",
+      "instructions": "Dejar reposar antes de servir"
+    }
+  ]
+}
+```
+
+La respuesta `201` incluye un mensaje de confirmación y el registro creado dentro de `data`.
+
+Validaciones y errores:
+
+- `400`: datos no válidos, tipo no admitido o identificadores de beneficios o notas inexistentes.
+- `401`: usuario no autenticado.
+- `409`: ya existe un registro del mismo tipo y nombre para ese usuario.
+
+La combinación de usuario, nombre y tipo debe ser única. Se permite que un mismo usuario tenga un té y una infusión con el mismo nombre.
+
+### 7.6. Actualizar un registro personal
+
+**PATCH `/api/personal-teas/:id`**
+
+Permite modificar parcialmente los datos de un registro.
+
+Ejemplo de petición:
+
+```json
+{
+  "name": "Mi manzanilla especial",
+  "description": "Descripción actualizada",
+  "preparations": [
+    {
+      "name": "Preparación nueva",
+      "method": "Infusión",
+      "temperature": "85 °C",
+      "time": "4 minutos"
+    }
+  ]
+}
+```
+
+Todos los campos son opcionales, pero debe enviarse al menos uno.
+
+Comportamiento de las relaciones:
+
+- Si se envía `benefitIds`, se sustituyen los beneficios anteriores por los identificadores recibidos.
+- Si se envía `tastingNoteIds`, se sustituyen las notas de cata anteriores.
+- Si se envía `preparations`, se sustituyen las preparaciones anteriores por la lista recibida.
+- Si no se envía alguno de estos campos, sus relaciones actuales se conservan.
+
+La respuesta `200` incluye un mensaje de confirmación y el registro actualizado dentro de `data`.
+
+Errores principales:
+
+- `400`: datos no válidos o petición vacía.
+- `401`: usuario no autenticado.
+- `404`: registro inexistente o perteneciente a otro usuario.
+- `409`: conflicto con otro registro del mismo tipo y nombre.
+
+### 7.7. Eliminar un registro personal
+
+**DELETE `/api/personal-teas/:id`**
+
+Ejemplo:
+
+```http
+DELETE /api/personal-teas/1
+```
+
+Elimina el registro personal y sus relaciones asociadas.
+
+La respuesta `200` confirma la operación:
+
+```json
+{
+  "message": "Registro personal eliminado correctamente",
+  "data": {
+    "deleted": true
+  }
+}
+```
+
+Devuelve `404` si el registro no existe o no pertenece al usuario autenticado.
+
+### 7.8. Seguridad y privacidad
+
+- Todas las operaciones requieren JWT.
+- El usuario se identifica mediante el token; el cliente no envía ni selecciona el `userId`.
+- Las consultas y modificaciones se limitan al propietario del registro.
+- No se permite consultar, modificar ni eliminar registros personales de otros usuarios.
+- Las operaciones de creación y actualización utilizan transacciones para mantener la integridad de los datos.
