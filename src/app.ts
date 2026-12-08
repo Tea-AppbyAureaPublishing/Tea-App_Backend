@@ -9,6 +9,7 @@ import catalogRoutes from "./routes/catalog.routes";
 import benefitsRoutes from "./routes/benefits.routes";
 import tastingNotesRoutes from "./routes/tasting-notes.routes";
 import favoritesRoutes from "./routes/favorites.routes";
+import personalTeasRoutes from "./routes/personal-teas.routes";
 
 const app = express();
 
@@ -58,6 +59,7 @@ app.get("/api/health/db", async (_req, res) => {
 
 app.use("/api/users", usersRoutes);
 app.use("/api/favorites", favoritesRoutes);
+app.use("/api/personal-teas", personalTeasRoutes);
 
 app.use("/api", catalogRoutes);
 app.use("/api/benefits", benefitsRoutes);
