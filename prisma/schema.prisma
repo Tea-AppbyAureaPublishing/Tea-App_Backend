@@ -234,10 +234,16 @@ model InfusionFavorite {
   @@map("infusion_favorites")
 }
 
+enum PersonalTeaType {
+  TEA
+  INFUSION
+}
+
 model PersonalTea {
   id           Int                     @id @default(autoincrement())
   userId       Int
   name         String                  @db.VarChar(150)
+  type         PersonalTeaType         @default(TEA)
   description  String?                 @db.Text
   createdAt    DateTime                @default(now())
   updatedAt    DateTime                @updatedAt
@@ -246,7 +252,7 @@ model PersonalTea {
   tastingNotes PersonalTeaTastingNote[]
   preparations PersonalTeaPreparation[]
 
-  @@unique([userId, name])
+  @@unique([userId, name, type])
   @@map("personal_teas")
 }
 
