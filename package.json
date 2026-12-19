@@ -12,12 +12,12 @@
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "db:import:v1": "tsx prisma/import-v1.ts",
-    "dev": "tsx watch src/server.ts",
     "build": "prisma generate && tsc",
     "start": "node dist/src/server.js",
     "test": "jest --runInBand",
     "db:verify:catalog": "tsx prisma/verify-catalog.ts",
-    "db:seed:tea-stores": "tsx prisma/seed-tea-stores.ts"
+    "db:seed:tea-stores": "tsx prisma/seed-tea-stores.ts",
+    "db:seed:infusion-stores": "tsx prisma/seed-infusion-stores.ts"
   },
   "dependencies": {
     "@prisma/client": "6.19.0",

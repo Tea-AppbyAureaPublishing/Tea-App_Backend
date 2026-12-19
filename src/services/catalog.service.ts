@@ -5,8 +5,6 @@ import type { CatalogQuery, TeaCatalogQuery } from "../schemas/catalog.schema";
 export const getTeas = async (query: TeaCatalogQuery) => {
   const { page, limit, benefits, notes, search, types, sort } = query;
 
-  // Construimos las condiciones SQL con parámetros enlazados por Prisma.
-  // unaccent(lower(...)) permite buscar sin distinguir mayúsculas ni tildes.
   const conditions = [];
 
   if (search) {
@@ -58,8 +56,6 @@ export const getTeas = async (query: TeaCatalogQuery) => {
 
   const orderSql = sort === "desc" ? Prisma.sql`DESC` : Prisma.sql`ASC`;
 
-  // La consulta SQL devuelve los IDs ya filtrados y ordenados.
-  // Después Prisma recupera las relaciones y conserva el orden calculado.
   const [matchingRows, countRows] = await prisma.$transaction([
     prisma.$queryRaw<Array<{ id: number }>>(Prisma.sql`
       SELECT t."id"
@@ -77,6 +73,7 @@ export const getTeas = async (query: TeaCatalogQuery) => {
   ]);
 
   const ids = matchingRows.map((row) => row.id);
+
   const teas = ids.length
     ? await prisma.tea.findMany({
         where: { id: { in: ids } },
@@ -100,6 +97,7 @@ export const getTeas = async (query: TeaCatalogQuery) => {
     : [];
 
   const teasById = new Map(teas.map((tea) => [tea.id, tea]));
+
   const orderedTeas = ids
     .map((id) => teasById.get(id))
     .filter((tea): tea is (typeof teas)[number] => tea !== undefined);
@@ -217,8 +215,7 @@ export const getTeaById = async (id: number) => {
 
 /**
  * Lista únicamente las infusiones publicadas.
- * Los filtros mantienen la misma lógica que el catálogo de tés:
- * OR dentro de cada grupo y AND entre beneficios y notas.
+ * Los filtros mantienen la misma lógica que el catálogo de tés.
  */
 export const getInfusions = async (query: CatalogQuery) => {
   const { page, limit, benefits, notes } = query;
@@ -255,11 +252,9 @@ export const getInfusions = async (query: CatalogQuery) => {
         benefits: {
           include: { benefit: true },
         },
-
         tastingNotes: {
           include: { tastingNote: true },
         },
-
         preparations: true,
       },
     }),
@@ -308,14 +303,12 @@ export const getInfusions = async (query: CatalogQuery) => {
 };
 
 /**
- * Devuelve la ficha completa de una infusión publicada.
- * Las infusiones no publicadas se tratan como inexistentes para la API pública.
+ * Devuelve la ficha completa de una infusión publicada,
+ * incluyendo sus tiendas activas.
  */
 export const getInfusionById = async (id: number) => {
   const infusion = await prisma.infusion.findFirst({
-    where: {
-      id,
-    },
+    where: { id },
     include: {
       benefits: {
         include: { benefit: true },
@@ -324,6 +317,14 @@ export const getInfusionById = async (id: number) => {
         include: { tastingNote: true },
       },
       preparations: true,
+      storeListings: {
+        where: {
+          store: { isActive: true },
+        },
+        include: {
+          store: true,
+        },
+      },
     },
   });
 
@@ -336,14 +337,17 @@ export const getInfusionById = async (id: number) => {
     botanicalName: infusion.botanicalName,
     plantParts: infusion.plantParts,
     safetyNotes: infusion.safetyNotes,
+
     benefits: infusion.benefits.map(({ benefit }) => ({
       code: benefit.code,
       label: benefit.label,
     })),
+
     tastingNotes: infusion.tastingNotes.map(({ tastingNote }) => ({
       code: tastingNote.code,
       label: tastingNote.label,
     })),
+
     preparations: infusion.preparations.map((preparation) => ({
       id: preparation.id,
       name: preparation.name,
@@ -353,6 +357,16 @@ export const getInfusionById = async (id: number) => {
       quantity: preparation.quantity,
       instructions: preparation.instructions,
       isPrimary: preparation.isPrimary,
+    })),
+
+    stores: infusion.storeListings.map((listing) => ({
+      id: listing.store.id,
+      name: listing.store.name,
+      websiteUrl: listing.store.websiteUrl,
+      productUrl: listing.productUrl,
+      price: listing.price?.toString() ?? null,
+      currency: listing.currency,
+      checkedAt: listing.checkedAt,
     })),
   };
 };
