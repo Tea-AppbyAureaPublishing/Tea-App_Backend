@@ -308,10 +308,15 @@ model TeaStoreListing {
   id         Int      @id @default(autoincrement())
   teaId      Int
   storeId    Int
-  productUrl String   @db.VarChar(2048)
-  price      Decimal? @db.Decimal(10, 2)
-  currency   String?  @default("EUR") @db.Char(3)
-  checkedAt  DateTime?
+  productName      String?  @db.VarChar(200)
+  productUrl       String   @db.VarChar(2048)
+  price            Decimal? @db.Decimal(10, 2)
+  currency         String?  @default("EUR") @db.Char(3)
+  quantity         String?  @db.VarChar(100)
+  availabilityNote String?  @db.Text
+  shippingInfo     String?  @db.Text
+  validationNote   String?  @db.Text
+  checkedAt        DateTime?
   tea        Tea      @relation(fields: [teaId], references: [id], onDelete: Cascade)
   store      Store    @relation(fields: [storeId], references: [id], onDelete: Restrict)
 

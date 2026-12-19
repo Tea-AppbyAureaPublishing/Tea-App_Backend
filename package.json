@@ -16,7 +16,8 @@
     "build": "prisma generate && tsc",
     "start": "node dist/src/server.js",
     "test": "jest --runInBand",
-    "db:verify:catalog": "tsx prisma/verify-catalog.ts"
+    "db:verify:catalog": "tsx prisma/verify-catalog.ts",
+    "db:seed:tea-stores": "tsx prisma/seed-tea-stores.ts"
   },
   "dependencies": {
     "@prisma/client": "6.19.0",
